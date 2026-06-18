@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exit Caff Menu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="#menu" aria-label="Exit Caff home">
+        <img src="assets/logo.png" alt="Exit Caff logo">
+        <span>Exit Caff</span>
+      </a>
+      <div class="nav-actions">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">◐</button>
+      </div>
+    </nav>
+
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Delight in every bite</p>
+        <h1>Modern cafe menu built for fast browsing and fresh updates.</h1>
+        <p class="lead">Explore sections, search dishes, view prep times, and open rich item details. Owners can update the menu without touching code.</p>
+        <div class="hero-actions">
+          <a class="primary-button" href="#menu">View Menu</a>
+        </div>
+      </div>
+      <div class="hero-media" aria-label="Exit Caff storefront photo">
+        <img src="assets/storefront.png" alt="Exit Caff storefront">
+        <div class="floating-card">
+          <span>Today</span>
+          <strong id="todayCount">0 items ready</strong>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="section-strip" id="sectionStrip" aria-label="Menu sections"></section>
+
+    <section class="toolbar" aria-label="Menu tools">
+      <label class="search-box">
+        <span>Search</span>
+        <input id="searchInput" type="search" placeholder="Coffee, sandwich, latte...">
+      </label>
+      <div class="sort-group" role="group" aria-label="Sort menu">
+        <button class="chip is-active" data-sort="featured" data-label="Featured" type="button">Featured <span class="sort-arrow" aria-hidden="true"></span></button>
+        <button class="chip" data-sort="price" data-label="Price" type="button">Price <span class="sort-arrow" aria-hidden="true"></span></button>
+        <button class="chip" data-sort="time" data-label="Quickest" type="button">Quickest <span class="sort-arrow" aria-hidden="true"></span></button>
+      </div>
+    </section>
+
+    <section class="menu-shell" id="menu">
+      <div class="menu-heading">
+        <p class="eyebrow">Fresh menu</p>
+        <h2 id="activeTitle">All Menu</h2>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <h3>No menu items found</h3>
+        <p>Try another search or ask staff to add new items.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Exit Caff</strong>
+      <span>Menu updates are managed by authorized staff.</span>
+    </div>
+    <button class="ghost-button" id="openAccess" type="button">Staff Access</button>
+  </footer>
+
+  <dialog class="modal" id="itemModal">
+    <button class="modal-close" data-close-modal type="button" aria-label="Close">×</button>
+    <div id="itemDetails"></div>
+  </dialog>
+
+  <dialog class="modal staff-modal" id="accessModal">
+    <button class="modal-close" data-close-modal type="button" aria-label="Close">×</button>
+    <div class="access-card" id="loginPanel">
+      <p class="eyebrow">Secure staff area</p>
+      <h2>Menu control room</h2>
+      <p class="muted">Staff can add sections and menu items. Developer can also use backend tools.</p>
+      <form id="loginForm" class="stack">
+        <label>
+          Role
+          <select id="roleSelect" required>
+            <option value="owner">Staff</option>
+            <option value="developer">Developer</option>
+          </select>
+        </label>
+        <label>
+          Access PIN
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" required>
+        </label>
+        <button class="primary-button full" type="submit">Unlock</button>
+        <p class="hint">Demo PINs: staff 1234, developer 2468. Replace with Supabase Auth before launch.</p>
+      </form>
+    </div>
+
+    <div class="admin-shell" id="adminPanel" hidden>
+      <div class="admin-header">
+        <div>
+          <p class="eyebrow" id="roleBadge">Staff</p>
+          <h2>Menu Manager</h2>
+        </div>
+        <button class="ghost-button" id="logoutButton" type="button">Logout</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Admin tabs">
+        <button class="tab is-active" data-tab="sections" type="button">Sections</button>
+        <button class="tab" data-tab="items" type="button">Menu Items</button>
+        <button class="tab developer-only" data-tab="backend" type="button">Backend</button>
+      </div>
+
+      <section class="admin-tab is-active" id="sectionsTab">
+        <form id="sectionForm" class="admin-form">
+          <h3 id="sectionFormTitle">Create section</h3>
+          <label>Section name <input id="sectionName" placeholder="Beverages, Food, Hot Drinks" required></label>
+          <label>Display picture <input id="sectionImage" type="file" accept="image/*"></label>
+          <div class="button-row">
+            <button class="primary-button" id="sectionSubmit" type="submit">Create Section</button>
+            <button class="secondary-button" id="cancelSectionEdit" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+        <div class="admin-list" id="sectionList"></div>
+      </section>
+
+      <section class="admin-tab" id="itemsTab">
+        <form id="itemForm" class="admin-form">
+          <h3 id="itemFormTitle">Add menu item</h3>
+          <label>Section <select id="itemSection" required></select></label>
+          <label>Photo <input id="itemImage" type="file" accept="image/*"></label>
+          <label>Name <input id="itemName" placeholder="Caramel latte" required></label>
+          <label>Price <input id="itemPrice" type="number" min="0" step="0.01" placeholder="120" required></label>
+          <label>Preparation time <input id="itemTime" type="number" min="1" step="1" placeholder="8"></label>
+          <label>Optional information <textarea id="itemInfo" rows="4" placeholder="Ingredients, how it is made, allergy notes..."></textarea></label>
+          <div class="button-row">
+            <button class="primary-button" id="itemSubmit" type="submit">Add Menu Item</button>
+            <button class="secondary-button" id="cancelItemEdit" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+        <div class="admin-tools">
+          <label>Search menu items <input id="adminItemSearch" type="search" placeholder="Search item name, section, price..."></label>
+        </div>
+        <div class="admin-list" id="itemList"></div>
+      </section>
+
+      <section class="admin-tab" id="backendTab">
+        <div class="backend-panel">
+          <h3>Developer backend tools</h3>
+          <p class="muted">For production, connect these actions to Supabase tables, Supabase Storage, and Row Level Security policies.</p>
+          <div class="button-row">
+            <button class="secondary-button" id="exportData" type="button">Export JSON</button>
+            <label class="secondary-button file-button">Import JSON <input id="importData" type="file" accept="application/json"></label>
+            <button class="danger-button" id="resetData" type="button">Reset Demo Data</button>
+          </div>
+          <pre id="backendOutput" aria-live="polite"></pre>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
